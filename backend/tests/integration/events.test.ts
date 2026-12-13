@@ -147,9 +147,14 @@ describe('Event Management & Search API (TDD)', () => {
   });
 
   describe('GET /api/events (Protected upcoming list)', () => {
-    it('requires authentication (401 without token)', async () => {
-      const res = await request(app).get('/api/events');
-      expect(res.status).toBe(401);
+    it('requires authentication (401 without token or with invalid token)', async () => {
+      const missingRes = await request(app).get('/api/events');
+      expect(missingRes.status).toBe(401);
+
+      const invalidRes = await request(app)
+        .get('/api/events')
+        .set('Authorization', 'Bearer invalid.jwt.token');
+      expect(invalidRes.status).toBe(401);
     });
 
     it('returns only upcoming events sorted by dateTime and excludes past events', async () => {
@@ -294,6 +299,18 @@ describe('Event Management & Search API (TDD)', () => {
         .query({ minPrice: '500', maxPrice: '100' })
         .set('Authorization', `Bearer ${userToken}`);
       expect(badPriceRes.status).toBe(400);
+
+      const malformedDateRes = await request(app)
+        .get('/api/events/search')
+        .query({ startDate: 'not-a-date' })
+        .set('Authorization', `Bearer ${userToken}`);
+      expect(malformedDateRes.status).toBe(400);
+
+      const negativePriceRes = await request(app)
+        .get('/api/events/search')
+        .query({ minPrice: '-5' })
+        .set('Authorization', `Bearer ${userToken}`);
+      expect(negativePriceRes.status).toBe(400);
     });
   });
 
@@ -351,12 +368,35 @@ describe('Event Management & Search API (TDD)', () => {
       expect(res.body.error.code).toBe('EVENT_CODE_EXISTS');
     });
 
-    it('returns 400 for malformed ID and 404 for unknown event ID', async () => {
-      const badIdRes = await request(app)
+    it('returns 400 for malformed IDs and 404 for unknown event IDs across update, delete, and add-seats', async () => {
+      const badPutRes = await request(app)
         .put('/api/events/not-a-valid-id')
         .set('Authorization', `Bearer ${adminToken}`)
         .send({ name: 'X' });
-      expect(badIdRes.status).toBe(400);
+      expect(badPutRes.status).toBe(400);
+
+      const badDelRes = await request(app)
+        .delete('/api/events/not-a-valid-id')
+        .set('Authorization', `Bearer ${adminToken}`);
+      expect(badDelRes.status).toBe(400);
+
+      const badAddRes = await request(app)
+        .post('/api/events/not-a-valid-id/add-seats')
+        .set('Authorization', `Bearer ${adminToken}`)
+        .send({ seats: 10 });
+      expect(badAddRes.status).toBe(400);
+
+      const missingPutRes = await request(app)
+        .put('/api/events/507f1f77bcf86cd799439011')
+        .set('Authorization', `Bearer ${adminToken}`)
+        .send({ name: 'Missing' });
+      expect(missingPutRes.status).toBe(404);
+
+      const missingAddRes = await request(app)
+        .post('/api/events/507f1f77bcf86cd799439011/add-seats')
+        .set('Authorization', `Bearer ${adminToken}`)
+        .send({ seats: 10 });
+      expect(missingAddRes.status).toBe(404);
 
       const missingRes = await request(app)
         .delete('/api/events/507f1f77bcf86cd799439011')
@@ -373,17 +413,19 @@ describe('Event Management & Search API (TDD)', () => {
       expect(addRes.status).toBe(200);
       expect(addRes.body.data.event.seatsAvailable).toBe(80);
 
-      const badRes = await request(app)
-        .post(`/api/events/${eventAId}/add-seats`)
-        .set('Authorization', `Bearer ${adminToken}`)
-        .send({ seats: 0 });
-      expect(badRes.status).toBe(400);
-
-      const decimalRes = await request(app)
-        .post(`/api/events/${eventAId}/add-seats`)
-        .set('Authorization', `Bearer ${adminToken}`)
-        .send({ seats: 5.5 });
-      expect(decimalRes.status).toBe(400);
+      for (const invalidPayload of [
+        { seats: 0 },
+        { seats: -5 },
+        { seats: 5.5 },
+        { seats: '10' },
+        {},
+      ]) {
+        const res = await request(app)
+          .post(`/api/events/${eventAId}/add-seats`)
+          .set('Authorization', `Bearer ${adminToken}`)
+          .send(invalidPayload);
+        expect(res.status).toBe(400);
+      }
     });
 
     it('blocks regular users from update, delete, and add-seats with 403', async () => {

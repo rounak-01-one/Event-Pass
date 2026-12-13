@@ -62,9 +62,14 @@ describe('Booking History & Atomic Cancellation API (TDD)', () => {
   });
 
   describe('GET /api/bookings/me', () => {
-    it('requires authentication (401)', async () => {
-      const res = await request(app).get('/api/bookings/me');
-      expect(res.status).toBe(401);
+    it('requires authentication (401 without or with invalid token)', async () => {
+      const missingRes = await request(app).get('/api/bookings/me');
+      expect(missingRes.status).toBe(401);
+
+      const badTokenRes = await request(app)
+        .get('/api/bookings/me')
+        .set('Authorization', 'Bearer bad.jwt.token');
+      expect(badTokenRes.status).toBe(401);
     });
 
     it('returns empty list when user has no bookings', async () => {

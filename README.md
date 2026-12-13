@@ -130,9 +130,97 @@ All responses follow `{ "success": true, "data": ... }` or `{ "success": false, 
 
 ### Example Requests
 
-**Book Tickets (`POST /api/events/:id/book`)**
+**1. Register (`POST /api/auth/register`)**
 ```json
 // Request
+{ "name": "Alice Johnson", "email": "alice@example.com", "password": "Password123!" }
+
+// Response (201 Created)
+{
+  "success": true,
+  "data": {
+    "user": {
+      "id": "675...",
+      "name": "Alice Johnson",
+      "email": "alice@example.com",
+      "role": "user",
+      "createdAt": "2026-12-13T10:15:00.000Z"
+    }
+  }
+}
+```
+
+**2. Login (`POST /api/auth/login`)**
+```json
+// Request
+{ "email": "alice@example.com", "password": "Password123!" }
+
+// Response (200 OK)
+{
+  "success": true,
+  "data": {
+    "token": "<jwt-token>",
+    "user": { "id": "675...", "name": "Alice Johnson", "email": "alice@example.com", "role": "user" }
+  }
+}
+```
+
+**3. Create Event — Admin Only (`POST /api/events`)**
+```json
+// Request (Authorization: Bearer <admin-jwt>)
+{
+  "eventCode": "ROCK-2027",
+  "name": "Indie Rock Night",
+  "venue": "Mumbai Arena",
+  "category": "Concert",
+  "dateTime": "2027-01-15T18:30:00.000Z",
+  "ticketPrice": 799,
+  "seatsAvailable": 120
+}
+
+// Response (201 Created)
+{
+  "success": true,
+  "data": {
+    "event": {
+      "id": "675...",
+      "eventCode": "ROCK-2027",
+      "name": "Indie Rock Night",
+      "venue": "Mumbai Arena",
+      "category": "Concert",
+      "dateTime": "2027-01-15T18:30:00.000Z",
+      "ticketPrice": 799,
+      "seatsAvailable": 120
+    }
+  }
+}
+```
+
+**4. Search Upcoming Events (`GET /api/events/search?venue=Mumbai&category=Concert&maxPrice=1000`)**
+```json
+// Response (200 OK)
+{
+  "success": true,
+  "data": {
+    "events": [
+      {
+        "id": "675...",
+        "eventCode": "ROCK-2027",
+        "name": "Indie Rock Night",
+        "venue": "Mumbai Arena",
+        "category": "Concert",
+        "dateTime": "2027-01-15T18:30:00.000Z",
+        "ticketPrice": 799,
+        "seatsAvailable": 120
+      }
+    ]
+  }
+}
+```
+
+**5. Book Tickets (`POST /api/events/:id/book`)**
+```json
+// Request (Authorization: Bearer <user-jwt>)
 { "tickets": 2 }
 
 // Response (201 Created)
@@ -149,6 +237,23 @@ All responses follow `{ "success": true, "data": ... }` or `{ "success": false, 
       "status": "confirmed"
     },
     "seatsAvailable": 118
+  }
+}
+```
+
+**6. Cancel Booking (`POST /api/bookings/:id/cancel`)**
+```json
+// Response (200 OK)
+{
+  "success": true,
+  "data": {
+    "booking": {
+      "id": "675...",
+      "status": "cancelled",
+      "tickets": 2,
+      "totalPrice": 1598
+    },
+    "seatsAvailable": 120
   }
 }
 ```

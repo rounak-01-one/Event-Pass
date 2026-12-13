@@ -10,11 +10,11 @@
 | Suite | Command | Test Files | Total Tests | Passed | Failed | Exit Code |
 |---|---|---:|---:|---:|---:|---:|
 | Backend (Unit + Integration + Concurrency + Coverage) | `npm run test:coverage` (in `backend/`) | 9 | 58 | 58 | 0 | 0 |
-| Frontend (Component & Routing Tests) | `npm test` (in `frontend/`) | 6 | 11 | 11 | 0 | 0 |
+| Frontend (Component & Routing Tests) | `npm test` (in `frontend/`) | 6 | 14 | 14 | 0 | 0 |
 | Backend TypeScript Build | `npm run build` (in `backend/`) | — | — | — | — | 0 |
 | Frontend TypeScript + Vite Build | `npm run build` (in `frontend/`) | — | — | — | — | 0 |
 
-**Combined Automated Tests:** **69 passed / 69 executed (0 failed)** across **15 test files**.
+**Combined Automated Tests:** **72 passed / 72 executed (0 failed)** across **15 test files**.
 
 ---
 
@@ -38,28 +38,28 @@ Observed output from `npm run test:coverage` in `backend/`:
 
 | File / Scope | % Stmts | % Branch | % Funcs | % Lines |
 |---|---:|---:|---:|---:|
-| **All files** | **89.34%** | **77.89%** | **98.43%** | **90.00%** |
+| **All files** | **90.23%** | **78.94%** | **98.43%** | **90.90%** |
 | `src/app.ts` | 100% | 50% | 100% | 100% |
 | `src/models/*` (`User`, `Event`, `Booking`) | 100% | 100% | 100% | 100% |
 | `src/routes/*` (`auth`, `event`, `booking`) | 100% | 100% | 100% | 100% |
 | `src/utils/*` (`AppError`, `money`) | 100% | 100% | 100% | 100% |
 | `src/services/authService.ts` | 100% | 100% | 100% | 100% |
 | `src/services/bookingService.ts` | 92.00% | 88.37% | 100% | 91.83% |
-| `src/services/eventService.ts` | 82.50% | 69.69% | 88.88% | 85.33% |
+| `src/services/eventService.ts` | 85.00% | 72.72% | 88.88% | 88.00% |
 | `src/validators/*` | 96.00% | 75.00% | 100% | 96.00% |
-| `src/controllers/*` | 91.48% | 100% | 100% | 91.48% |
+| `src/controllers/*` | 93.61% | 100% | 100% | 93.61% |
 | `src/middleware/*` | 82.75% | 79.48% | 100% | 82.14% |
 
 ---
 
-## 4. Frontend Test Breakdown (11 Tests)
+## 4. Frontend Test Breakdown (14 Tests)
 
 - `src/App.test.tsx` (2 tests): Unauthenticated redirect to `/login`; regular user blocked from `/admin` and redirected to `/events`.
 - `src/pages/LoginPage.test.tsx` (3 tests): Validation errors, user login redirect, API error alert.
 - `src/pages/RegisterPage.test.tsx` (2 tests): Field validation, registration success redirect to `/login`.
-- `src/pages/EventsDashboardPage.test.tsx` (2 tests): Upcoming events display, sold-out button disabled, `BookingModal` live total + seat refresh, backend `/events/search` query call + empty state.
+- `src/pages/EventsDashboardPage.test.tsx` (3 tests): Upcoming events display, sold-out button disabled, `BookingModal` live total + seat refresh, backend `/events/search` query call + empty state, and `SearchFilterBar` range validation.
 - `src/pages/MyBookingsPage.test.tsx` (1 test): Cancel button shown only on eligible upcoming confirmed bookings; confirmation dialog updates booking status to `cancelled`.
-- `src/pages/AdminDashboardPage.test.tsx` (1 test): Admin event table and incremental `+ Add Seats` flow.
+- `src/pages/AdminDashboardPage.test.tsx` (3 tests): Admin event table, `+ Create Event`, `Edit`, `Delete` with `ConfirmDialog`, and incremental `+ Add Seats` flow.
 
 ---
 

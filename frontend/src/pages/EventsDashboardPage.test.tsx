@@ -144,4 +144,31 @@ describe('EventsDashboardPage & BookingModal (TDD)', () => {
       );
     });
   });
+
+  it('shows client validation error on invalid price range in SearchFilterBar', async () => {
+    vi.spyOn(globalThis, 'fetch').mockResolvedValueOnce(
+      new Response(JSON.stringify({ success: true, data: { events: [] } }), {
+        status: 200,
+        headers: { 'Content-Type': 'application/json' },
+      })
+    );
+
+    render(
+      <MemoryRouter>
+        <AuthProvider>
+          <EventsDashboardPage />
+        </AuthProvider>
+      </MemoryRouter>
+    );
+
+    await screen.findByText(/no upcoming events/i);
+
+    fireEvent.change(screen.getByLabelText(/min price/i), { target: { value: '1000' } });
+    fireEvent.change(screen.getByLabelText(/max price/i), { target: { value: '500' } });
+    fireEvent.click(screen.getByRole('button', { name: /search/i }));
+
+    expect(
+      await screen.findByText(/minimum price must be less than or equal to maximum price/i)
+    ).toBeInTheDocument();
+  });
 });
