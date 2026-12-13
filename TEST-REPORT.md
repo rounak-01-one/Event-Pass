@@ -9,16 +9,16 @@
 
 | Suite | Command | Test Files | Total Tests | Passed | Failed | Exit Code |
 |---|---|---:|---:|---:|---:|---:|
-| Backend (Unit + Integration + Concurrency + Coverage) | `npm run test:coverage` (in `backend/`) | 9 | 59 | 59 | 0 | 0 |
+| Backend (Unit + Integration + Concurrency + Security + Coverage) | `npm run test:coverage` (in `backend/`) | 10 | 66 | 66 | 0 | 0 |
 | Frontend (Component & Routing Tests) | `npm test` (in `frontend/`) | 7 | 17 | 17 | 0 | 0 |
 | Backend TypeScript Build & ESLint | `npm run lint && npm run typecheck && npm run build` (in `backend/`) | — | — | — | — | 0 |
 | Frontend TypeScript Build & ESLint | `npm run lint && npm run typecheck && npm run build` (in `frontend/`) | — | — | — | — | 0 |
 
-**Combined Automated Tests:** **76 passed / 76 executed (0 failed)** across **16 test files**.
+**Combined Automated Tests:** **83 passed / 83 executed (0 failed)** across **17 test files**.
 
 ---
 
-## 2. Backend Test Breakdown (59 Tests)
+## 2. Backend Test Breakdown (66 Tests)
 
 - `tests/unit/authMiddleware.test.ts` (4 tests): Missing/malformed Bearer token (`401`), valid JWT payload extraction, `requireRole` (`403`).
 - `tests/unit/money.test.ts` (2 tests): Integer-cents conversion without float drift, rejection of negative prices or >2 decimals.
@@ -29,6 +29,7 @@
 - `tests/integration/events.test.ts` (16 tests): Admin-only create/update/delete/add-seats (`403` for regular users), unique `eventCode` (`409`), updating own unchanged `eventCode`, malformed/missing ID (`400`/`404`), upcoming-only list excluding past events, combined & single-field backend search, invalid date/price range (`400`), incremental seat addition (`$inc`), deletion when unbooked.
 - `tests/integration/booking.test.ts` (10 tests): Auth required (`401`), booking record persistence + seat decrement, exact remaining seats vs `1` over (`409`), validation (`0`, negative, decimal, string, missing), past/missing/malformed event rejection, booking-time `totalPrice` snapshot preserved after admin price update (`BR-07`), concurrent `Promise.all` oversell protection (`3` seats left -> `[201, 409]`, `seatsAvailable === 1`; `2` seats left with 2 users requesting `2` each -> `[201, 409]`, only `2` tickets booked, `seatsAvailable === 0`), compensating seat rollback on `Booking.create` failure, `409 EVENT_HAS_BOOKINGS` delete guard.
 - `tests/integration/cancellation.test.ts` (9 tests): `GET /api/bookings/me` auth + owner isolation, `POST /api/bookings/:id/cancel` seat restoration, cross-user `403`, late cancel `409`, repeat cancel `409`, concurrent `Promise.all` cancellation (`[200, 409]`, seats restored once), malformed/missing ID (`400`/`404`).
+- `tests/integration/security.test.ts` (7 tests): Production `JWT_SECRET`/`CORS_ORIGIN` guard, `helmet` headers & JSON 404, `alg:none` & invalid-claim JWT rejection, NoSQL operator injection rejection, server-side price/mass-assignment protection, integer overflow & prototype pollution checks, rate limiting (`429`) and payload size limit (`413`).
 
 ---
 
@@ -38,17 +39,19 @@ Observed output from `npm run test:coverage` in `backend/`:
 
 | File / Scope | % Stmts | % Branch | % Funcs | % Lines |
 |---|---:|---:|---:|---:|
-| **All files** | **89.59%** | **80.10%** | **98.48%** | **90.23%** |
-| `src/app.ts` | 94.11% | 66.66% | 75% | 94.11% |
+| **All files** | **91.17%** | **83.70%** | **100%** | **91.78%** |
+| `src/app.ts` | 100% | 85.71% | 100% | 100% |
+| `src/config/*` | 90.47% | 87.50% | 100% | 90.00% |
 | `src/constants/errorCodes.ts` | 100% | 100% | 100% | 100% |
 | `src/models/*` (`User`, `Event`, `Booking`) | 100% | 100% | 100% | 100% |
 | `src/routes/*` (`auth`, `event`, `booking`) | 100% | 100% | 100% | 100% |
-| `src/utils/*` (`AppError`, `money`, `mongoErrors`) | 100% | 92.85% | 100% | 100% |
+| `src/utils/*` (`AppError`, `jwt`, `money`, `mongoErrors`) | 96.42% | 91.66% | 100% | 96.42% |
 | `src/services/authService.ts` | 85.00% | 75.00% | 100% | 85.00% |
 | `src/services/bookingService.ts` | 91.66% | 88.88% | 100% | 91.48% |
 | `src/services/eventService.ts` | 85.71% | 78.12% | 100% | 88.88% |
 | `src/validators/*` | 96.00% | 75.00% | 100% | 96.00% |
 | `src/controllers/*` | 93.61% | 100% | 100% | 93.61% |
+| `src/middleware/*` | 86.88% | 85.00% | 100% | 86.44% |
 | `src/middleware/*` | 82.75% | 79.48% | 100% | 82.14% |
 
 ---

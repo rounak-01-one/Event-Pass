@@ -43,6 +43,22 @@ export function errorHandler(
     return;
   }
 
+  if (
+    typeof err === 'object' &&
+    err !== null &&
+    'status' in err &&
+    (err as { status: number }).status === 413
+  ) {
+    res.status(413).json({
+      success: false,
+      error: {
+        code: ErrorCodes.PAYLOAD_TOO_LARGE,
+        message: 'Request payload exceeds maximum allowed size',
+      },
+    });
+    return;
+  }
+
   res.status(500).json({
     success: false,
     error: {

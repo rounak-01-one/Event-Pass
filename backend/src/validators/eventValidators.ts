@@ -7,44 +7,46 @@ const dateTimeSchema = z
   .refine((d) => !Number.isNaN(d.getTime()), 'Invalid dateTime format');
 
 const ticketPriceSchema = z
-  .number({ required_error: 'ticketPrice is required', invalid_type_error: 'ticketPrice must be a number' })
+  .number({ error: 'ticketPrice must be a valid number' })
   .min(0, 'ticketPrice cannot be negative')
+  .max(10_000_000, 'ticketPrice exceeds maximum allowed value')
   .refine(hasAtMostTwoDecimals, 'ticketPrice can have at most 2 decimal places');
 
 export const createEventSchema = z.object({
   eventCode: z
-    .string({ required_error: 'eventCode is required' })
+    .string({ error: 'eventCode is required' })
     .trim()
     .min(1, 'eventCode is required')
     .max(50, 'eventCode must not exceed 50 characters')
     .transform((v) => v.toUpperCase()),
   name: z
-    .string({ required_error: 'name is required' })
+    .string({ error: 'name is required' })
     .trim()
     .min(1, 'name is required')
     .max(150, 'name must not exceed 150 characters'),
   venue: z
-    .string({ required_error: 'venue is required' })
+    .string({ error: 'venue is required' })
     .trim()
     .min(1, 'venue is required')
     .max(150, 'venue must not exceed 150 characters'),
   category: z
-    .string({ required_error: 'category is required' })
+    .string({ error: 'category is required' })
     .trim()
     .min(1, 'category is required')
     .max(60, 'category must not exceed 60 characters'),
   dateTime: dateTimeSchema,
   ticketPrice: ticketPriceSchema,
   seatsAvailable: z
-    .number({ required_error: 'seatsAvailable is required', invalid_type_error: 'seatsAvailable must be a number' })
+    .number({ error: 'seatsAvailable must be a whole number' })
     .int('seatsAvailable must be a whole number')
-    .min(0, 'seatsAvailable cannot be negative'),
+    .min(0, 'seatsAvailable cannot be negative')
+    .max(1_000_000, 'seatsAvailable exceeds maximum allowed limit'),
 });
 
 export const updateEventSchema = z
   .object({
     eventCode: z
-      .string()
+      .string({ error: 'eventCode must be a string' })
       .trim()
       .min(1, 'eventCode cannot be empty')
       .max(50, 'eventCode must not exceed 50 characters')
@@ -56,9 +58,10 @@ export const updateEventSchema = z
     dateTime: dateTimeSchema.optional(),
     ticketPrice: ticketPriceSchema.optional(),
     seatsAvailable: z
-      .number({ invalid_type_error: 'seatsAvailable must be a number' })
+      .number({ error: 'seatsAvailable must be a number' })
       .int('seatsAvailable must be a whole number')
       .min(0, 'seatsAvailable cannot be negative')
+      .max(1_000_000, 'seatsAvailable exceeds maximum allowed limit')
       .optional(),
   })
   .refine((obj) => Object.keys(obj).length > 0, {
@@ -67,9 +70,10 @@ export const updateEventSchema = z
 
 export const addSeatsSchema = z.object({
   seats: z
-    .number({ required_error: 'seats is required', invalid_type_error: 'seats must be a number' })
+    .number({ error: 'seats must be a whole number' })
     .int('seats must be a whole number')
-    .min(1, 'seats must be at least 1'),
+    .min(1, 'seats must be at least 1')
+    .max(100_000, 'seats exceeds maximum allowed increment'),
 });
 
 function parseSearchDate(raw: string, isEndOfDay: boolean): Date {
@@ -82,21 +86,23 @@ function parseSearchDate(raw: string, isEndOfDay: boolean): Date {
 const optionalNonNegPrice = z.preprocess(
   (v) => (v === '' || v === undefined ? undefined : Number(v)),
   z
-    .number({ invalid_type_error: 'Price filter must be a valid number' })
+    .number({ error: 'Price filter must be a valid number' })
     .min(0, 'Price filter cannot be negative')
+    .max(10_000_000, 'Price filter exceeds maximum allowed value')
     .refine(hasAtMostTwoDecimals, 'Price filter can have at most 2 decimal places')
     .optional()
 );
 
 export const searchEventsSchema = z
   .object({
-    name: z.string().trim().min(1).optional(),
-    venue: z.string().trim().min(1).optional(),
-    category: z.string().trim().min(1).optional(),
+    name: z.string().trim().min(1).max(100).optional(),
+    venue: z.string().trim().min(1).max(100).optional(),
+    category: z.string().trim().min(1).max(60).optional(),
     startDate: z
       .string()
       .trim()
       .min(1)
+      .max(40)
       .transform((v) => parseSearchDate(v, false))
       .refine((d) => !Number.isNaN(d.getTime()), 'Invalid startDate')
       .optional(),
@@ -104,6 +110,7 @@ export const searchEventsSchema = z
       .string()
       .trim()
       .min(1)
+      .max(40)
       .transform((v) => parseSearchDate(v, true))
       .refine((d) => !Number.isNaN(d.getTime()), 'Invalid endDate')
       .optional(),

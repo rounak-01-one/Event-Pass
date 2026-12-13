@@ -1,5 +1,4 @@
 import express from 'express';
-import jwt from 'jsonwebtoken';
 import request from 'supertest';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { createApp } from '../../src/app';
@@ -8,6 +7,7 @@ import { env } from '../../src/config/env';
 import { authenticate, requireRole } from '../../src/middleware/authMiddleware';
 import { User } from '../../src/models/User';
 import { seedAdmin } from '../../src/scripts/seedAdmin';
+import { signAuthToken } from '../../src/utils/jwt';
 
 describe('Authentication & Authorization API (TDD)', () => {
   const probeRouter = express.Router();
@@ -165,10 +165,9 @@ describe('Authentication & Authorization API (TDD)', () => {
         .set('Authorization', 'Bearer not.a.valid.jwt');
       expect(invalidRes.status).toBe(401);
 
-      const expiredToken = jwt.sign(
-        { sub: '507f1f77bcf86cd799439011', role: 'user', email: 'a@b.com' },
-        env.JWT_SECRET,
-        { expiresIn: -10 }
+      const expiredToken = signAuthToken(
+        { id: '507f1f77bcf86cd799439011', role: 'user', email: 'a@b.com' },
+        -10
       );
       const expiredRes = await request(app)
         .get('/api/_test/protected')

@@ -1,10 +1,9 @@
 import bcrypt from 'bcryptjs';
-import jwt from 'jsonwebtoken';
-import { env } from '../config/env';
 import { ErrorCodes } from '../constants/errorCodes';
 import { IUser, User } from '../models/User';
 import { UserRole } from '../types/express';
 import { AppError } from '../utils/AppError';
+import { signAuthToken } from '../utils/jwt';
 import { isDuplicateKeyError } from '../utils/mongoErrors';
 import { LoginInput, RegisterInput } from '../validators/authValidators';
 
@@ -75,17 +74,11 @@ export async function loginUser(
     throw new AppError(401, ErrorCodes.INVALID_CREDENTIALS, 'Invalid email or password');
   }
 
-  const token = jwt.sign(
-    {
-      sub: user._id.toString(),
-      role: user.role,
-      email: user.email,
-    },
-    env.JWT_SECRET,
-    {
-      expiresIn: env.JWT_EXPIRES_IN as jwt.SignOptions['expiresIn'],
-    }
-  );
+  const token = signAuthToken({
+    id: user._id.toString(),
+    role: user.role,
+    email: user.email,
+  });
 
   return {
     token,

@@ -1,9 +1,8 @@
 import { NextFunction, Request, Response } from 'express';
-import jwt from 'jsonwebtoken';
 import { describe, expect, it, vi } from 'vitest';
-import { env } from '../../src/config/env';
 import { authenticate, requireRole } from '../../src/middleware/authMiddleware';
 import { AppError } from '../../src/utils/AppError';
+import { signAuthToken } from '../../src/utils/jwt';
 
 function mockRes(): Response {
   return {} as Response;
@@ -34,10 +33,9 @@ describe('Auth Middleware (Unit)', () => {
   });
 
   it('attaches req.user and calls next() with no args for valid JWT', () => {
-    const token = jwt.sign(
-      { sub: '507f1f77bcf86cd799439011', role: 'admin', email: 'admin@test.com' },
-      env.JWT_SECRET,
-      { expiresIn: '1h' }
+    const token = signAuthToken(
+      { id: '507f1f77bcf86cd799439011', role: 'admin', email: 'admin@test.com' },
+      '1h'
     );
     const req = { headers: { authorization: `Bearer ${token}` } } as Request;
     const next = vi.fn() as unknown as NextFunction;

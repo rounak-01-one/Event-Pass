@@ -21,6 +21,7 @@ A full-stack, single-page **Event Ticket Booking System** built using **Spec-Dri
 - [CLAUDE.md](./CLAUDE.md) — SDD + TDD engineering contract, business rules (`BR-01`–`BR-14`), and Section 14 decisions
 - [specs/SPEC.md](./specs/SPEC.md) — Formal REST API & Mongoose schema specification
 - [TEST-REPORT.md](./TEST-REPORT.md) — Actual test execution & coverage report
+- [SECURITY-AUDIT.md](./SECURITY-AUDIT.md) — 30-point security audit & pre-deployment checklist
 - [prompts/](./prompts/) — Raw exported AI conversation transcripts
 
 ### Documented Decisions (Requirements §14)

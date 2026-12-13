@@ -1,4 +1,4 @@
-import mongoose, { FilterQuery } from 'mongoose';
+import mongoose from 'mongoose';
 import { ErrorCodes } from '../constants/errorCodes';
 import { Event, IEvent } from '../models/Event';
 import { AppError } from '../utils/AppError';
@@ -84,7 +84,7 @@ export async function searchUpcomingEvents(
   filters: SearchEventsInput,
   now: Date = new Date()
 ): Promise<EventDTO[]> {
-  const query: FilterQuery<IEvent> = {};
+  const query: Record<string, unknown> = {};
 
   if (filters.name) {
     query.name = { $regex: escapeRegex(filters.name), $options: 'i' };
@@ -163,7 +163,7 @@ export async function updateEvent(id: string, input: UpdateEventInput): Promise<
     const updated = await Event.findByIdAndUpdate(
       id,
       { $set: updateFields },
-      { new: true, runValidators: true }
+      { returnDocument: 'after', runValidators: true }
     );
     if (!updated) {
       throw new AppError(404, ErrorCodes.EVENT_NOT_FOUND, 'Event not found');
@@ -206,7 +206,7 @@ export async function addSeatsToEvent(id: string, seats: number): Promise<EventD
   const updated = await Event.findByIdAndUpdate(
     id,
     { $inc: { seatsAvailable: seats } },
-    { new: true }
+    { returnDocument: 'after' }
   );
   if (!updated) {
     throw new AppError(404, ErrorCodes.EVENT_NOT_FOUND, 'Event not found');

@@ -116,7 +116,7 @@ export async function bookTickets(
       seatsAvailable: { $gte: tickets },
     },
     { $inc: { seatsAvailable: -tickets } },
-    { new: true }
+    { returnDocument: 'after' }
   );
 
   if (!updatedEvent) {
@@ -195,7 +195,7 @@ export async function cancelBooking(
   const cancelledBooking = await Booking.findOneAndUpdate(
     { _id: bookingId, userId, status: 'confirmed' },
     { $set: { status: 'cancelled' } },
-    { new: true }
+    { returnDocument: 'after' }
   );
 
   if (!cancelledBooking) {
@@ -211,7 +211,7 @@ export async function cancelBooking(
     updatedEvent = await Event.findByIdAndUpdate(
       booking.eventId,
       { $inc: { seatsAvailable: cancelledBooking.tickets } },
-      { new: true }
+      { returnDocument: 'after' }
     );
   } catch (err) {
     await Booking.updateOne({ _id: bookingId }, { $set: { status: 'confirmed' } });
