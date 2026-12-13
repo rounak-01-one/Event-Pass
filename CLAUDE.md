@@ -116,7 +116,7 @@ frontend/src/
    ```text
 
 
-   Co-authored-by: Antigravity (Google Gemini) <ai@users.noreply.github.com>
+   Co-authored-by: Antigravity (Google Gemini) <noreply@gemini.google.com>
    ```
 3. **Mandatory `prompts/` Directory:** Every AI conversation session used during development must be saved/exported raw (unedited, non-summarized; only secrets/personal local paths redacted if needed) into `prompts/`.
 4. **Mandatory `README.md` Section:** `README.md` must contain a section titled exactly `My AI Usage` accurately detailing tools used, what was reviewed/verified, and workflow reflections.
