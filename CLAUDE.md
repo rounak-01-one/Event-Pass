@@ -127,7 +127,7 @@ frontend/src/
 
 - [x] **Phase 0 (Milestone 1):** Fresh repo, `CLAUDE.md`, `requirements.md`, `specs/SPEC.md`, `prompts/`, backend & frontend scaffolding *(completed)*
 - [x] **Phase 1 (Milestone 2):** Authentication & Role-Based Authorization (TDD) *(completed)*
-- [ ] **Phase 2 (Milestone 3):** Event Management & Search (TDD)
+- [x] **Phase 2 (Milestone 3):** Event Management & Search (TDD) *(completed)*
 - [ ] **Phase 3 (Milestone 4):** Booking Engine & Concurrency Safety (TDD)
 - [ ] **Phase 4 (Milestone 5):** Booking History & Atomic Cancellation (TDD)
 - [ ] **Phase 5 (Milestone 6):** React + Tailwind SPA
