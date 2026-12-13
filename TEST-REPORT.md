@@ -69,10 +69,10 @@ Observed output from `npm run test:coverage` in `backend/`:
 
 - **Restart Persistence (`BR-13`):** Started compiled backend (`node dist/server.js`) against `event_booking_dev`, seeded admin (`admin@eventpass.dev`), created 3 events (`ROCK-2027`, `CONF-2027`, `THEA-2027`), stopped the backend process, restarted it, and confirmed `GET /api/events` still returned all 3 events (`PersistedCount=3`).
 - **Live HTTP Check:** Verified `http://localhost:5173/` (`200`) and `http://127.0.0.1:5000/api/health` (`ok`, `dbState: 'connected'`).
+- **Live Browser E2E Walkthrough (Chrome DevTools):** Verified login (`pastcheck@eventpass.dev` & `admin@eventpass.dev`), Upcoming Events dashboard (including disabled Sold Out card), Booking Modal live total (`₹1,598` for 2 tickets), My Bookings confirmed reservation, and Admin Panel table (`1440×900`, screenshots saved in `docs/screenshots/`).
 
 ---
 
 ## 6. Known Limitations
 
-- Frontend component tests mock `fetch` rather than hitting a live browser DOM against the running backend.
-- Automated Chrome DevTools browser walkthrough (`chrome_devtools`) could not attach during Phase 6 because Chrome remote debugging (`DevToolsActivePort`) was not enabled in the local environment; live UI screenshots still need to be captured manually or with Chrome remote debugging enabled.
+- Automated frontend Vitest suites mock `fetch` for fast deterministic component testing (supplemented by the live Chrome E2E browser walkthrough against the running Express + MongoDB backend).

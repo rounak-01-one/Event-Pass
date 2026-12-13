@@ -268,7 +268,20 @@ All responses follow `{ "success": true, "data": ... }` or `{ "success": false, 
 
 ## Application Screenshots
 
-> **Note:** Automated headless browser screenshot capture via Chrome DevTools could not run in this environment because Chrome remote debugging (`DevToolsActivePort`) was not enabled. Capture and place screenshots in `docs/screenshots/` after opening `http://localhost:5173` locally if needed for final submission.
+### Login Screen
+![Login Screen](./docs/screenshots/login.png)
+
+### Upcoming Events Dashboard & Multi-Filter Search
+![Upcoming Events Dashboard](./docs/screenshots/events-dashboard.png)
+
+### Ticket Booking Modal (Live Total Calculation)
+![Booking Modal](./docs/screenshots/booking-modal.png)
+
+### My Bookings & Cancellation
+![My Bookings Page](./docs/screenshots/my-bookings.png)
+
+### Admin Event Management Panel
+![Admin Panel](./docs/screenshots/admin-panel.png)
 
 ---
 
@@ -285,9 +298,9 @@ All responses follow `{ "success": true, "data": ... }` or `{ "success": false, 
 
 ### Developer Review & Verification
 - Reviewed and approved the phased implementation plan prior to Phase 0 execution and reviewed progress at every phase checkpoint (`Phase 0` through `Phase 6`).
-- Verified all 58 backend tests (including concurrent `Promise.all` oversell & cancellation race tests against live MongoDB 9.0), all 11 frontend tests, TypeScript builds, and backend restart persistence (`BR-13`).
-- Inspected the Git commit history and verified that automated browser screenshot capture could not run due to missing Chrome `DevToolsActivePort` (reported transparently rather than fabricating screenshots).
+- Verified all 59 backend tests (including concurrent `Promise.all` oversell & cancellation race tests against live MongoDB 9.0), all 17 frontend tests, ESLint checks, TypeScript builds, and backend restart persistence (`BR-13`).
+- Executed a live end-to-end walkthrough in Chrome (`http://localhost:5173`) covering login, event dashboard, ticket booking, My Bookings, and Admin Event Management, and captured all screenshots in `docs/screenshots/`.
 
 ### Reflection
 - **Benefits:** Spec-first (`specs/SPEC.md`) + TDD (`Red -> Green -> Refactor`) kept AI-generated code tightly aligned to business rules (`BR-01`–`BR-14`) and prevented UI work from masking concurrency or authorization gaps.
-- **Limitations:** Required careful oversight around environment-specific tooling issues (transient npm tarball 404s, Express type definitions, and Chrome DevTools connection availability) and strict verification that test assertions tested real MongoDB atomicity rather than mocked shortcuts.
+- **Limitations:** Required careful oversight around environment-specific tooling issues (transient npm tarball 404s, Express type definitions, and enabling Chrome remote debugging for DevTools verification) and strict verification that test assertions tested real MongoDB atomicity rather than mocked shortcuts.
