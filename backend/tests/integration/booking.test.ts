@@ -284,6 +284,43 @@ describe('Ticket Booking Engine & Concurrency Safety (TDD)', () => {
     expect(bookings[0].tickets).toBe(2);
   });
 
+  it('allows only 2 tickets total when 2 seats remain and two users concurrently book 2 tickets each (BR-14)', async () => {
+    const event = await Event.create({
+      eventCode: 'BK-LAST-TWO',
+      name: 'Final Two Seats Show',
+      venue: 'Main Arena',
+      category: 'Concert',
+      dateTime: futureDate(6),
+      ticketPriceCents: 20000,
+      seatsAvailable: 2,
+    });
+
+    const [res1, res2] = await Promise.all([
+      request(app)
+        .post(`/api/events/${event._id}/book`)
+        .set('Authorization', `Bearer ${userOneToken}`)
+        .send({ tickets: 2 }),
+      request(app)
+        .post(`/api/events/${event._id}/book`)
+        .set('Authorization', `Bearer ${userTwoToken}`)
+        .send({ tickets: 2 }),
+    ]);
+
+    const statuses = [res1.status, res2.status].sort((a, b) => a - b);
+    expect(statuses).toEqual([201, 409]);
+
+    const failedRes = res1.status === 409 ? res1 : res2;
+    expect(failedRes.body.error.code).toBe('INSUFFICIENT_SEATS');
+
+    const finalEvent = await Event.findById(event._id);
+    expect(finalEvent!.seatsAvailable).toBe(0);
+
+    const bookings = await Booking.find({ eventId: event._id, status: 'confirmed' });
+    expect(bookings).toHaveLength(1);
+    const totalTicketsBooked = bookings.reduce((sum, b) => sum + b.tickets, 0);
+    expect(totalTicketsBooked).toBe(2);
+  });
+
   it('rolls back deducted seats if Booking persistence fails after seat reservation', async () => {
     const event = await Event.create({
       eventCode: 'BK-ROLLBACK',

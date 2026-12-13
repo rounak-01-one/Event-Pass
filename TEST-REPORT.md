@@ -9,16 +9,16 @@
 
 | Suite | Command | Test Files | Total Tests | Passed | Failed | Exit Code |
 |---|---|---:|---:|---:|---:|---:|
-| Backend (Unit + Integration + Concurrency + Coverage) | `npm run test:coverage` (in `backend/`) | 9 | 58 | 58 | 0 | 0 |
+| Backend (Unit + Integration + Concurrency + Coverage) | `npm run test:coverage` (in `backend/`) | 9 | 59 | 59 | 0 | 0 |
 | Frontend (Component & Routing Tests) | `npm test` (in `frontend/`) | 6 | 14 | 14 | 0 | 0 |
 | Backend TypeScript Build & ESLint | `npm run lint && npm run typecheck && npm run build` (in `backend/`) | — | — | — | — | 0 |
 | Frontend TypeScript Build & ESLint | `npm run lint && npm run typecheck && npm run build` (in `frontend/`) | — | — | — | — | 0 |
 
-**Combined Automated Tests:** **72 passed / 72 executed (0 failed)** across **15 test files**.
+**Combined Automated Tests:** **73 passed / 73 executed (0 failed)** across **15 test files**.
 
 ---
 
-## 2. Backend Test Breakdown (58 Tests)
+## 2. Backend Test Breakdown (59 Tests)
 
 - `tests/unit/authMiddleware.test.ts` (4 tests): Missing/malformed Bearer token (`401`), valid JWT payload extraction, `requireRole` (`403`).
 - `tests/unit/money.test.ts` (2 tests): Integer-cents conversion without float drift, rejection of negative prices or >2 decimals.
@@ -27,7 +27,7 @@
 - `tests/integration/health.test.ts` (1 test): `/api/health` returns `200` and reports `dbState: 'connected'`.
 - `tests/integration/auth.test.ts` (11 tests): Registration (`201`), forced `role: 'user'`, `passwordHash` omitted, duplicate email (`409`), Zod validation (`400`), login JWT issuance (`200`), invalid credentials (`401`), expired/invalid JWT (`401`), regular user blocked from admin route (`403`), idempotent `seedAdmin`.
 - `tests/integration/events.test.ts` (16 tests): Admin-only create/update/delete/add-seats (`403` for regular users), unique `eventCode` (`409`), updating own unchanged `eventCode`, malformed/missing ID (`400`/`404`), upcoming-only list excluding past events, combined & single-field backend search, invalid date/price range (`400`), incremental seat addition (`$inc`), deletion when unbooked.
-- `tests/integration/booking.test.ts` (9 tests): Auth required (`401`), booking record persistence + seat decrement, exact remaining seats vs `1` over (`409`), validation (`0`, negative, decimal, string, missing), past/missing/malformed event rejection, booking-time `totalPrice` snapshot preserved after admin price update (`BR-07`), concurrent `Promise.all` oversell protection (`[201, 409]`, `seatsAvailable === 1`), compensating seat rollback on `Booking.create` failure, `409 EVENT_HAS_BOOKINGS` delete guard.
+- `tests/integration/booking.test.ts` (10 tests): Auth required (`401`), booking record persistence + seat decrement, exact remaining seats vs `1` over (`409`), validation (`0`, negative, decimal, string, missing), past/missing/malformed event rejection, booking-time `totalPrice` snapshot preserved after admin price update (`BR-07`), concurrent `Promise.all` oversell protection (`3` seats left -> `[201, 409]`, `seatsAvailable === 1`; `2` seats left with 2 users requesting `2` each -> `[201, 409]`, only `2` tickets booked, `seatsAvailable === 0`), compensating seat rollback on `Booking.create` failure, `409 EVENT_HAS_BOOKINGS` delete guard.
 - `tests/integration/cancellation.test.ts` (9 tests): `GET /api/bookings/me` auth + owner isolation, `POST /api/bookings/:id/cancel` seat restoration, cross-user `403`, late cancel `409`, repeat cancel `409`, concurrent `Promise.all` cancellation (`[200, 409]`, seats restored once), malformed/missing ID (`400`/`404`).
 
 ---
