@@ -10,11 +10,11 @@
 | Suite | Command | Test Files | Total Tests | Passed | Failed | Exit Code |
 |---|---|---:|---:|---:|---:|---:|
 | Backend (Unit + Integration + Concurrency + Coverage) | `npm run test:coverage` (in `backend/`) | 9 | 59 | 59 | 0 | 0 |
-| Frontend (Component & Routing Tests) | `npm test` (in `frontend/`) | 6 | 14 | 14 | 0 | 0 |
+| Frontend (Component & Routing Tests) | `npm test` (in `frontend/`) | 7 | 17 | 17 | 0 | 0 |
 | Backend TypeScript Build & ESLint | `npm run lint && npm run typecheck && npm run build` (in `backend/`) | — | — | — | — | 0 |
 | Frontend TypeScript Build & ESLint | `npm run lint && npm run typecheck && npm run build` (in `frontend/`) | — | — | — | — | 0 |
 
-**Combined Automated Tests:** **73 passed / 73 executed (0 failed)** across **15 test files**.
+**Combined Automated Tests:** **76 passed / 76 executed (0 failed)** across **16 test files**.
 
 ---
 
@@ -53,8 +53,9 @@ Observed output from `npm run test:coverage` in `backend/`:
 
 ---
 
-## 4. Frontend Test Breakdown (14 Tests)
+## 4. Frontend Test Breakdown (17 Tests)
 
+- `src/components/EventCard.test.tsx` (3 tests): Enabled `Book Tickets` for upcoming available events, disabled `Sold Out` when `seatsAvailable === 0`, and disabled `Started` + `Event Started` badge when `dateTime` is in the past.
 - `src/App.test.tsx` (2 tests): Unauthenticated redirect to `/login`; regular user blocked from `/admin` and redirected to `/events`.
 - `src/pages/LoginPage.test.tsx` (3 tests): Validation errors, user login redirect, API error alert.
 - `src/pages/RegisterPage.test.tsx` (2 tests): Field validation, registration success redirect to `/login`.
