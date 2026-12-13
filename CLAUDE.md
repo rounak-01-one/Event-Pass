@@ -131,4 +131,4 @@ frontend/src/
 - [x] **Phase 3 (Milestone 4):** Booking Engine & Concurrency Safety (TDD) *(completed)*
 - [x] **Phase 4 (Milestone 5):** Booking History & Atomic Cancellation (TDD) *(completed)*
 - [x] **Phase 5 (Milestone 6):** React + Tailwind SPA *(completed)*
-- [ ] **Phase 6 (Milestone 7):** Full Verification, Screenshots, Test Report, `README.md`, `prompts/` & Bundle Audit
+- [x] **Phase 6 (Milestone 7):** Full Verification, Screenshots, Test Report, `README.md`, `prompts/` & Bundle Audit *(completed — automated browser screenshots pending Chrome remote debugging)*
