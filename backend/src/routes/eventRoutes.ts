@@ -1,4 +1,5 @@
 import { Router } from 'express';
+import { bookTicketsHandler } from '../controllers/bookingController';
 import {
   addSeatsHandler,
   createEventHandler,
@@ -19,6 +20,7 @@ import {
   searchEventsSchema,
   updateEventSchema,
 } from '../validators/eventValidators';
+import { bookTicketsSchema } from '../validators/bookingValidators';
 
 const router = Router();
 
@@ -47,6 +49,12 @@ router.post(
   validateObjectIdParam('id'),
   validateBody(addSeatsSchema),
   addSeatsHandler
+);
+router.post(
+  '/:id/book',
+  validateObjectIdParam('id'),
+  validateBody(bookTicketsSchema),
+  bookTicketsHandler
 );
 
 export default router;
