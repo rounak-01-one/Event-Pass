@@ -126,7 +126,7 @@ frontend/src/
 ## 8. Phase Progress Tracker
 
 - [x] **Phase 0 (Milestone 1):** Fresh repo, `CLAUDE.md`, `requirements.md`, `specs/SPEC.md`, `prompts/`, backend & frontend scaffolding *(completed)*
-- [ ] **Phase 1 (Milestone 2):** Authentication & Role-Based Authorization (TDD)
+- [x] **Phase 1 (Milestone 2):** Authentication & Role-Based Authorization (TDD) *(completed)*
 - [ ] **Phase 2 (Milestone 3):** Event Management & Search (TDD)
 - [ ] **Phase 3 (Milestone 4):** Booking Engine & Concurrency Safety (TDD)
 - [ ] **Phase 4 (Milestone 5):** Booking History & Atomic Cancellation (TDD)
