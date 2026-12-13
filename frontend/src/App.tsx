@@ -1,14 +1,48 @@
+import { Navigate, Route, Routes } from 'react-router-dom';
+import Navbar from './components/Navbar';
+import ProtectedRoute from './components/ProtectedRoute';
+import { AuthProvider } from './context/AuthContext';
+import AdminDashboardPage from './pages/AdminDashboardPage';
+import EventsDashboardPage from './pages/EventsDashboardPage';
+import LoginPage from './pages/LoginPage';
+import MyBookingsPage from './pages/MyBookingsPage';
+import RegisterPage from './pages/RegisterPage';
+
 export default function App() {
   return (
-    <main className="min-h-screen flex items-center justify-center p-6">
-      <div className="max-w-lg w-full rounded-2xl bg-white p-8 shadow-sm border border-slate-200 text-center">
-        <h1 className="text-2xl font-bold text-slate-900">
-          Event Ticket Booking System
-        </h1>
-        <p className="mt-2 text-sm text-slate-600">
-          Foundation initialized. Ready for Phase 1 authentication and API buildout.
-        </p>
+    <AuthProvider>
+      <div className="min-h-screen bg-slate-50 text-slate-900">
+        <Navbar />
+        <Routes>
+          <Route path="/login" element={<LoginPage />} />
+          <Route path="/register" element={<RegisterPage />} />
+          <Route
+            path="/events"
+            element={
+              <ProtectedRoute>
+                <EventsDashboardPage />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/bookings"
+            element={
+              <ProtectedRoute>
+                <MyBookingsPage />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/admin"
+            element={
+              <ProtectedRoute requireAdmin>
+                <AdminDashboardPage />
+              </ProtectedRoute>
+            }
+          />
+          <Route path="*" element={<Navigate to="/events" replace />} />
+        </Routes>
       </div>
-    </main>
+    </AuthProvider>
   );
 }
