@@ -24,6 +24,14 @@ export interface BookingDTO {
   status: BookingStatus;
 }
 
+export interface CancellationEligibilityInput {
+  bookingUserId: string;
+  requestUserId: string;
+  status: BookingStatus;
+  eventDateTime: Date;
+  now?: Date;
+}
+
 export function calculateTotalPriceCents(ticketPriceCents: number, tickets: number): number {
   if (!Number.isInteger(ticketPriceCents) || ticketPriceCents < 0) {
     throw new Error('ticketPriceCents must be a non-negative integer');
@@ -32,6 +40,32 @@ export function calculateTotalPriceCents(ticketPriceCents: number, tickets: numb
     throw new Error('tickets must be a positive integer');
   }
   return ticketPriceCents * tickets;
+}
+
+export function validateCancellationEligibility({
+  bookingUserId,
+  requestUserId,
+  status,
+  eventDateTime,
+  now = new Date(),
+}: CancellationEligibilityInput): void {
+  if (bookingUserId !== requestUserId) {
+    throw new AppError(403, 'FORBIDDEN', 'You can only cancel your own bookings');
+  }
+  if (status === 'cancelled') {
+    throw new AppError(
+      409,
+      'BOOKING_ALREADY_CANCELLED',
+      'This booking has already been cancelled'
+    );
+  }
+  if (eventDateTime.getTime() <= now.getTime()) {
+    throw new AppError(
+      409,
+      'EVENT_ALREADY_STARTED',
+      'Cannot cancel a booking after the event has started'
+    );
+  }
 }
 
 function isPopulatedEvent(val: unknown): val is IEvent {
@@ -124,4 +158,67 @@ export async function bookTickets(
     await Event.updateOne({ _id: eventId }, { $inc: { seatsAvailable: tickets } });
     throw err;
   }
+}
+
+export async function getMyBookings(userId: string): Promise<BookingDTO[]> {
+  const bookings = await Booking.find({ userId })
+    .populate('eventId')
+    .sort({ bookedAt: -1 });
+  return bookings.map((b) => toBookingDTO(b));
+}
+
+export async function cancelBooking(
+  userId: string,
+  bookingId: string
+): Promise<{ booking: BookingDTO; seatsAvailable: number }> {
+  const booking = await Booking.findById(bookingId);
+  if (!booking) {
+    throw new AppError(404, 'BOOKING_NOT_FOUND', 'Booking not found');
+  }
+
+  const event = await Event.findById(booking.eventId);
+  if (!event) {
+    throw new AppError(404, 'EVENT_NOT_FOUND', 'Associated event not found');
+  }
+
+  const now = new Date();
+  validateCancellationEligibility({
+    bookingUserId: booking.userId.toString(),
+    requestUserId: userId,
+    status: booking.status,
+    eventDateTime: event.dateTime,
+    now,
+  });
+
+  // Atomic conditional status transition guarantees at most one concurrent cancellation succeeds
+  const cancelledBooking = await Booking.findOneAndUpdate(
+    { _id: bookingId, userId, status: 'confirmed' },
+    { $set: { status: 'cancelled' } },
+    { new: true }
+  );
+
+  if (!cancelledBooking) {
+    throw new AppError(
+      409,
+      'BOOKING_ALREADY_CANCELLED',
+      'This booking has already been cancelled'
+    );
+  }
+
+  let updatedEvent: IEvent | null;
+  try {
+    updatedEvent = await Event.findByIdAndUpdate(
+      booking.eventId,
+      { $inc: { seatsAvailable: cancelledBooking.tickets } },
+      { new: true }
+    );
+  } catch (err) {
+    await Booking.updateOne({ _id: bookingId }, { $set: { status: 'confirmed' } });
+    throw err;
+  }
+
+  return {
+    booking: toBookingDTO(cancelledBooking, updatedEvent ?? event),
+    seatsAvailable: updatedEvent?.seatsAvailable ?? event.seatsAvailable + cancelledBooking.tickets,
+  };
 }

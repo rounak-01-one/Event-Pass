@@ -129,6 +129,6 @@ frontend/src/
 - [x] **Phase 1 (Milestone 2):** Authentication & Role-Based Authorization (TDD) *(completed)*
 - [x] **Phase 2 (Milestone 3):** Event Management & Search (TDD) *(completed)*
 - [x] **Phase 3 (Milestone 4):** Booking Engine & Concurrency Safety (TDD) *(completed)*
-- [ ] **Phase 4 (Milestone 5):** Booking History & Atomic Cancellation (TDD)
+- [x] **Phase 4 (Milestone 5):** Booking History & Atomic Cancellation (TDD) *(completed)*
 - [ ] **Phase 5 (Milestone 6):** React + Tailwind SPA
 - [ ] **Phase 6 (Milestone 7):** Full Verification, Screenshots, Test Report, `README.md`, `prompts/` & Bundle Audit
