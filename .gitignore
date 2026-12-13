@@ -26,3 +26,8 @@ frontend/coverage/
 Thumbs.db
 *.log
 *.bundle
+*.tsbuildinfo
+
+# Local IDE / agent tooling
+.agents/
+skills-lock.json
