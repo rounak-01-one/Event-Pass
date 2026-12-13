@@ -93,20 +93,26 @@ cd frontend
 npm run dev
 ```
 
-### 4. Run Tests & Production Builds
+### 4. Run Lint, Tests & Production Builds
 ```bash
-# Backend tests (requires MongoDB running on MONGODB_TEST_URI)
+# Backend checks (requires MongoDB running on MONGODB_TEST_URI)
 cd backend
+npm run lint
+npm run typecheck
 npm test
 npm run test:coverage
 npm run build
 
-# Frontend tests & build
+# Frontend checks & build
 cd ../frontend
-npm test
+npm run lint
 npm run typecheck
+npm test
 npm run build
 ```
+
+### 5. CI Pipeline
+GitHub Actions ([.github/workflows/ci.yml](./.github/workflows/ci.yml)) runs `backend-ci` (with a `mongo:8.0` service container) and `frontend-ci` in parallel on every push and pull request (`lint`, `typecheck`, automated tests with coverage, and production builds).
 
 ---
 

@@ -1,6 +1,8 @@
 import mongoose, { FilterQuery } from 'mongoose';
+import { ErrorCodes } from '../constants/errorCodes';
 import { Event, IEvent } from '../models/Event';
 import { AppError } from '../utils/AppError';
+import { isDuplicateKeyError } from '../utils/mongoErrors';
 import { fromCents, toCents } from '../utils/money';
 import {
   CreateEventInput,
@@ -40,14 +42,14 @@ function escapeRegex(value: string): string {
   return value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 }
 
-function isDuplicateKeyError(err: unknown): boolean {
-  return typeof err === 'object' && err !== null && 'code' in err && (err as { code: number }).code === 11000;
-}
-
 export async function createEvent(input: CreateEventInput): Promise<EventDTO> {
   const existing = await Event.findOne({ eventCode: input.eventCode });
   if (existing) {
-    throw new AppError(409, 'EVENT_CODE_EXISTS', 'An event with this eventCode already exists');
+    throw new AppError(
+      409,
+      ErrorCodes.EVENT_CODE_EXISTS,
+      'An event with this eventCode already exists'
+    );
   }
 
   try {
@@ -63,20 +65,25 @@ export async function createEvent(input: CreateEventInput): Promise<EventDTO> {
     return toEventDTO(created);
   } catch (err) {
     if (isDuplicateKeyError(err)) {
-      throw new AppError(409, 'EVENT_CODE_EXISTS', 'An event with this eventCode already exists');
+      throw new AppError(
+        409,
+        ErrorCodes.EVENT_CODE_EXISTS,
+        'An event with this eventCode already exists'
+      );
     }
     throw err;
   }
 }
 
-export async function listUpcomingEvents(): Promise<EventDTO[]> {
-  const now = new Date();
+export async function listUpcomingEvents(now: Date = new Date()): Promise<EventDTO[]> {
   const events = await Event.find({ dateTime: { $gt: now } }).sort({ dateTime: 1 });
   return events.map(toEventDTO);
 }
 
-export async function searchUpcomingEvents(filters: SearchEventsInput): Promise<EventDTO[]> {
-  const now = new Date();
+export async function searchUpcomingEvents(
+  filters: SearchEventsInput,
+  now: Date = new Date()
+): Promise<EventDTO[]> {
   const query: FilterQuery<IEvent> = {};
 
   if (filters.name) {
@@ -122,7 +129,7 @@ export async function searchUpcomingEvents(filters: SearchEventsInput): Promise<
 export async function updateEvent(id: string, input: UpdateEventInput): Promise<EventDTO> {
   const existing = await Event.findById(id);
   if (!existing) {
-    throw new AppError(404, 'EVENT_NOT_FOUND', 'Event not found');
+    throw new AppError(404, ErrorCodes.EVENT_NOT_FOUND, 'Event not found');
   }
 
   if (input.eventCode && input.eventCode !== existing.eventCode) {
@@ -131,7 +138,11 @@ export async function updateEvent(id: string, input: UpdateEventInput): Promise<
       _id: { $ne: id },
     });
     if (conflict) {
-      throw new AppError(409, 'EVENT_CODE_EXISTS', 'An event with this eventCode already exists');
+      throw new AppError(
+        409,
+        ErrorCodes.EVENT_CODE_EXISTS,
+        'An event with this eventCode already exists'
+      );
     }
   }
 
@@ -155,12 +166,16 @@ export async function updateEvent(id: string, input: UpdateEventInput): Promise<
       { new: true, runValidators: true }
     );
     if (!updated) {
-      throw new AppError(404, 'EVENT_NOT_FOUND', 'Event not found');
+      throw new AppError(404, ErrorCodes.EVENT_NOT_FOUND, 'Event not found');
     }
     return toEventDTO(updated);
   } catch (err) {
     if (isDuplicateKeyError(err)) {
-      throw new AppError(409, 'EVENT_CODE_EXISTS', 'An event with this eventCode already exists');
+      throw new AppError(
+        409,
+        ErrorCodes.EVENT_CODE_EXISTS,
+        'An event with this eventCode already exists'
+      );
     }
     throw err;
   }
@@ -169,7 +184,7 @@ export async function updateEvent(id: string, input: UpdateEventInput): Promise<
 export async function deleteEvent(id: string): Promise<void> {
   const existing = await Event.findById(id);
   if (!existing) {
-    throw new AppError(404, 'EVENT_NOT_FOUND', 'Event not found');
+    throw new AppError(404, ErrorCodes.EVENT_NOT_FOUND, 'Event not found');
   }
 
   const BookingModel = mongoose.models.Booking;
@@ -178,7 +193,7 @@ export async function deleteEvent(id: string): Promise<void> {
     if (hasBookings) {
       throw new AppError(
         409,
-        'EVENT_HAS_BOOKINGS',
+        ErrorCodes.EVENT_HAS_BOOKINGS,
         'Cannot delete an event that has existing bookings'
       );
     }
@@ -194,7 +209,7 @@ export async function addSeatsToEvent(id: string, seats: number): Promise<EventD
     { new: true }
   );
   if (!updated) {
-    throw new AppError(404, 'EVENT_NOT_FOUND', 'Event not found');
+    throw new AppError(404, ErrorCodes.EVENT_NOT_FOUND, 'Event not found');
   }
   return toEventDTO(updated);
 }

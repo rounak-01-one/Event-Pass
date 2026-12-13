@@ -1,5 +1,7 @@
 import { NextFunction, Request, Response } from 'express';
+import { ErrorCodes } from '../constants/errorCodes';
 import { AppError } from '../utils/AppError';
+import { isDuplicateKeyError } from '../utils/mongoErrors';
 
 export function errorHandler(
   err: unknown,
@@ -19,16 +21,11 @@ export function errorHandler(
     return;
   }
 
-  if (
-    typeof err === 'object' &&
-    err !== null &&
-    'code' in err &&
-    (err as { code: number }).code === 11000
-  ) {
+  if (isDuplicateKeyError(err)) {
     res.status(409).json({
       success: false,
       error: {
-        code: 'DUPLICATE_RESOURCE',
+        code: ErrorCodes.DUPLICATE_RESOURCE,
         message: 'A resource with the same unique identifier already exists',
       },
     });
@@ -39,7 +36,7 @@ export function errorHandler(
     res.status(400).json({
       success: false,
       error: {
-        code: 'INVALID_JSON',
+        code: ErrorCodes.INVALID_JSON,
         message: 'Malformed JSON request body',
       },
     });
@@ -49,7 +46,7 @@ export function errorHandler(
   res.status(500).json({
     success: false,
     error: {
-      code: 'INTERNAL_SERVER_ERROR',
+      code: ErrorCodes.INTERNAL_SERVER_ERROR,
       message: 'An unexpected error occurred',
     },
   });

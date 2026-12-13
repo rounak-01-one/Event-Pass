@@ -59,7 +59,7 @@ export async function apiRequest<T>(path: string, options: RequestOptions = {}):
     );
   }
 
-  let payload: ApiSuccessEnvelope<T> | ApiErrorEnvelope | null = null;
+  let payload: ApiSuccessEnvelope<T> | ApiErrorEnvelope | null;
   try {
     payload = (await response.json()) as ApiSuccessEnvelope<T> | ApiErrorEnvelope;
   } catch {

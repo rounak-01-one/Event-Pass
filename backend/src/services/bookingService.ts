@@ -1,3 +1,4 @@
+import { ErrorCodes } from '../constants/errorCodes';
 import { Booking, BookingStatus, IBooking } from '../models/Booking';
 import { Event, IEvent } from '../models/Event';
 import { AppError } from '../utils/AppError';
@@ -50,19 +51,19 @@ export function validateCancellationEligibility({
   now = new Date(),
 }: CancellationEligibilityInput): void {
   if (bookingUserId !== requestUserId) {
-    throw new AppError(403, 'FORBIDDEN', 'You can only cancel your own bookings');
+    throw new AppError(403, ErrorCodes.FORBIDDEN, 'You can only cancel your own bookings');
   }
   if (status === 'cancelled') {
     throw new AppError(
       409,
-      'BOOKING_ALREADY_CANCELLED',
+      ErrorCodes.BOOKING_ALREADY_CANCELLED,
       'This booking has already been cancelled'
     );
   }
   if (eventDateTime.getTime() <= now.getTime()) {
     throw new AppError(
       409,
-      'EVENT_ALREADY_STARTED',
+      ErrorCodes.EVENT_ALREADY_STARTED,
       'Cannot cancel a booking after the event has started'
     );
   }
@@ -104,9 +105,9 @@ export function toBookingDTO(booking: IBooking, eventDoc?: IEvent | null): Booki
 export async function bookTickets(
   userId: string,
   eventId: string,
-  tickets: number
+  tickets: number,
+  now: Date = new Date()
 ): Promise<{ booking: BookingDTO; seatsAvailable: number }> {
-  const now = new Date();
 
   const updatedEvent = await Event.findOneAndUpdate(
     {
@@ -121,18 +122,18 @@ export async function bookTickets(
   if (!updatedEvent) {
     const existing = await Event.findById(eventId);
     if (!existing) {
-      throw new AppError(404, 'EVENT_NOT_FOUND', 'Event not found');
+      throw new AppError(404, ErrorCodes.EVENT_NOT_FOUND, 'Event not found');
     }
     if (existing.dateTime.getTime() <= now.getTime()) {
       throw new AppError(
         409,
-        'EVENT_ALREADY_STARTED',
+        ErrorCodes.EVENT_ALREADY_STARTED,
         'Cannot book tickets for an event that has already started'
       );
     }
     throw new AppError(
       409,
-      'INSUFFICIENT_SEATS',
+      ErrorCodes.INSUFFICIENT_SEATS,
       'Not enough seats available for this event'
     );
   }
@@ -169,19 +170,19 @@ export async function getMyBookings(userId: string): Promise<BookingDTO[]> {
 
 export async function cancelBooking(
   userId: string,
-  bookingId: string
+  bookingId: string,
+  now: Date = new Date()
 ): Promise<{ booking: BookingDTO; seatsAvailable: number }> {
   const booking = await Booking.findById(bookingId);
   if (!booking) {
-    throw new AppError(404, 'BOOKING_NOT_FOUND', 'Booking not found');
+    throw new AppError(404, ErrorCodes.BOOKING_NOT_FOUND, 'Booking not found');
   }
 
   const event = await Event.findById(booking.eventId);
   if (!event) {
-    throw new AppError(404, 'EVENT_NOT_FOUND', 'Associated event not found');
+    throw new AppError(404, ErrorCodes.EVENT_NOT_FOUND, 'Associated event not found');
   }
 
-  const now = new Date();
   validateCancellationEligibility({
     bookingUserId: booking.userId.toString(),
     requestUserId: userId,
@@ -200,7 +201,7 @@ export async function cancelBooking(
   if (!cancelledBooking) {
     throw new AppError(
       409,
-      'BOOKING_ALREADY_CANCELLED',
+      ErrorCodes.BOOKING_ALREADY_CANCELLED,
       'This booking has already been cancelled'
     );
   }

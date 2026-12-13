@@ -6,14 +6,10 @@ import { createApp } from '../../src/app';
 import { connectDatabase, disconnectDatabase } from '../../src/config/db';
 import { env } from '../../src/config/env';
 import { authenticate, requireRole } from '../../src/middleware/authMiddleware';
-import { errorHandler } from '../../src/middleware/errorHandler';
 import { User } from '../../src/models/User';
 import { seedAdmin } from '../../src/scripts/seedAdmin';
 
 describe('Authentication & Authorization API (TDD)', () => {
-  const app = createApp();
-
-  // Mount protected test probe routes on the app instance to verify middleware over HTTP
   const probeRouter = express.Router();
   probeRouter.get('/protected', authenticate, (req, res) => {
     res.status(200).json({ success: true, data: { user: req.user } });
@@ -21,8 +17,10 @@ describe('Authentication & Authorization API (TDD)', () => {
   probeRouter.get('/admin-only', authenticate, requireRole('admin'), (_req, res) => {
     res.status(200).json({ success: true, data: { adminAccess: true } });
   });
-  app.use('/api/_test', probeRouter);
-  app.use(errorHandler);
+
+  const app = createApp((instance) => {
+    instance.use('/api/_test', probeRouter);
+  });
 
   beforeAll(async () => {
     await connectDatabase(env.MONGODB_TEST_URI);

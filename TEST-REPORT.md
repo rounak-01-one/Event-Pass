@@ -11,8 +11,8 @@
 |---|---|---:|---:|---:|---:|---:|
 | Backend (Unit + Integration + Concurrency + Coverage) | `npm run test:coverage` (in `backend/`) | 9 | 58 | 58 | 0 | 0 |
 | Frontend (Component & Routing Tests) | `npm test` (in `frontend/`) | 6 | 14 | 14 | 0 | 0 |
-| Backend TypeScript Build | `npm run build` (in `backend/`) | — | — | — | — | 0 |
-| Frontend TypeScript + Vite Build | `npm run build` (in `frontend/`) | — | — | — | — | 0 |
+| Backend TypeScript Build & ESLint | `npm run lint && npm run typecheck && npm run build` (in `backend/`) | — | — | — | — | 0 |
+| Frontend TypeScript Build & ESLint | `npm run lint && npm run typecheck && npm run build` (in `frontend/`) | — | — | — | — | 0 |
 
 **Combined Automated Tests:** **72 passed / 72 executed (0 failed)** across **15 test files**.
 
@@ -38,14 +38,15 @@ Observed output from `npm run test:coverage` in `backend/`:
 
 | File / Scope | % Stmts | % Branch | % Funcs | % Lines |
 |---|---:|---:|---:|---:|
-| **All files** | **90.23%** | **78.94%** | **98.43%** | **90.90%** |
-| `src/app.ts` | 100% | 50% | 100% | 100% |
+| **All files** | **89.59%** | **80.10%** | **98.48%** | **90.23%** |
+| `src/app.ts` | 94.11% | 66.66% | 75% | 94.11% |
+| `src/constants/errorCodes.ts` | 100% | 100% | 100% | 100% |
 | `src/models/*` (`User`, `Event`, `Booking`) | 100% | 100% | 100% | 100% |
 | `src/routes/*` (`auth`, `event`, `booking`) | 100% | 100% | 100% | 100% |
-| `src/utils/*` (`AppError`, `money`) | 100% | 100% | 100% | 100% |
-| `src/services/authService.ts` | 100% | 100% | 100% | 100% |
-| `src/services/bookingService.ts` | 92.00% | 88.37% | 100% | 91.83% |
-| `src/services/eventService.ts` | 85.00% | 72.72% | 88.88% | 88.00% |
+| `src/utils/*` (`AppError`, `money`, `mongoErrors`) | 100% | 92.85% | 100% | 100% |
+| `src/services/authService.ts` | 85.00% | 75.00% | 100% | 85.00% |
+| `src/services/bookingService.ts` | 91.66% | 88.88% | 100% | 91.48% |
+| `src/services/eventService.ts` | 85.71% | 78.12% | 100% | 88.88% |
 | `src/validators/*` | 96.00% | 75.00% | 100% | 96.00% |
 | `src/controllers/*` | 93.61% | 100% | 100% | 93.61% |
 | `src/middleware/*` | 82.75% | 79.48% | 100% | 82.14% |

@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { ApiError } from '../api/client';
 import { listUpcomingEventsApi, searchEventsApi } from '../api/eventsApi';
+import AlertBanner from '../components/AlertBanner';
 import BookingModal from '../components/BookingModal';
 import EventCard from '../components/EventCard';
 import SearchFilterBar from '../components/SearchFilterBar';
@@ -82,35 +83,19 @@ export default function EventsDashboardPage() {
       <SearchFilterBar onSearch={handleSearch} onReset={loadAllUpcoming} loading={loading} />
 
       {successMessage && (
-        <div
-          role="status"
-          className="flex items-center justify-between rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm font-medium text-emerald-800"
-        >
-          <span>{successMessage}</span>
-          <button
-            type="button"
-            onClick={() => setSuccessMessage(null)}
-            className="text-emerald-700 hover:text-emerald-900"
-          >
-            Dismiss
-          </button>
-        </div>
+        <AlertBanner
+          variant="success"
+          message={successMessage}
+          onDismiss={() => setSuccessMessage(null)}
+        />
       )}
 
       {error && (
-        <div
-          role="alert"
-          className="flex items-center justify-between rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-700"
-        >
-          <span>{error}</span>
-          <button
-            type="button"
-            onClick={() => void loadAllUpcoming()}
-            className="rounded-lg border border-rose-300 bg-white px-3 py-1 text-xs font-semibold text-rose-700 hover:bg-rose-50"
-          >
-            Retry
-          </button>
-        </div>
+        <AlertBanner
+          variant="error"
+          message={error}
+          onRetry={() => void loadAllUpcoming()}
+        />
       )}
 
       {loading ? (
